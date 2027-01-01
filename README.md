@@ -241,3 +241,7 @@ My first version checked only whether the key existed. If a client reused a key 
 `config/master.key` went into the first commit. Adding it to `.gitignore` afterwards did nothing, because git keeps tracking a file it already tracks. The repo is public, so the key has to be treated as leaked.
 
 **Fix** ([#21](https://github.com/abdullahmahfouz/flashsale-system/pull/21)): I replaced the key and `secret_key_base`, and stopped tracking the file. The old key is still in the git history, but it cannot decrypt the current credentials.
+
+## License
+
+[MIT](LICENSE)
