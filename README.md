@@ -214,4 +214,30 @@ None of the following is implemented.
 
 ## What broke and how I fixed it
 
-> TODO: to be written by the author.
+### 1. The naive version sold 2,707 orders from a stock of 1,000
+
+In the naive spike run, 1,707 orders were created that should have been refused. Two requests could read the same stock value, both see that it was above zero, and both write back `stock - 1`. One decrement was lost and both buyers got an order.
+
+`CHECK (stock >= 0)` did not catch it. Stock never went negative: it ended at exactly 0, so the constraint and invariant 2 both passed while invariants 1 and 3 failed.
+
+**Fix:** `locked` mode loads the product with `SELECT ... FOR UPDATE` inside a transaction, so the stock check and the decrement happen one request at a time. The same spike then created exactly 1,000 orders. The cost was throughput: 1,060 req/s against 1,590 for naive.
+
+### 2. One buyer retrying emptied the whole stock
+
+In the naive retry-storm run, every request used the same idempotency key. The unique index did its job and only one order existed at the end, but stock had gone from 1,000 to 0.
+
+The naive code decrements stock first and inserts the order second, with no transaction around them. When the insert hit the unique index, the request failed but the decrement stayed. 1,390 requests failed this way.
+
+**Fix:** put both writes in one transaction, so a rejected insert also undoes the decrement. `idempotent` mode also looks the key up before taking the lock and again after getting it, then returns the original order with a 200. The same test then left 999 in stock, with one 201 and 33,924 replays.
+
+### 3. The first idempotent version accepted a reused key for a different purchase
+
+My first version checked only whether the key existed. If a client reused a key with a different product or user, it got a 200 and somebody's earlier order, which looks like success. Reviewing the code turned up two related problems: `locked` mode crashed on a duplicate key, and a `quantity` of 5 was accepted while stock dropped by only 1.
+
+**Fix** ([`cb9b64f`](https://github.com/abdullahmahfouz/flashsale-system/commit/cb9b64f)): a replayed key must match the stored `product_id`, `user_id` and `quantity`, or the request gets a 422. A duplicate key in `locked` mode returns 409, and `quantity` must be exactly 1. I added these rules to `SPEC.md` with tests for each.
+
+### 4. I committed the Rails master key
+
+`config/master.key` went into the first commit. Adding it to `.gitignore` afterwards did nothing, because git keeps tracking a file it already tracks. The repo is public, so the key has to be treated as leaked.
+
+**Fix** ([#21](https://github.com/abdullahmahfouz/flashsale-system/pull/21)): I replaced the key and `secret_key_base`, and stopped tracking the file. The old key is still in the git history, but it cannot decrypt the current credentials.
