@@ -70,7 +70,9 @@ jobs:
 
     services:
       postgres:
-        image: postgres
+        image: postgres:16
+        # The oversell test holds 200 connections at once; the default is 100.
+        command: postgres -c max_connections=300
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -100,6 +102,9 @@ jobs:
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
+          # The only mode expected to pass the full suite (see README, "Tests").
+          CHECKOUT_MODE: idempotent
+          DB_POOL: 250
           # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
           # REDIS_URL: redis://localhost:6379/0
         run: bin/rails db:test:prepare test
@@ -109,7 +114,7 @@ jobs:
 
     services:
       postgres:
-        image: postgres
+        image: postgres:16
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
