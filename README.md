@@ -105,7 +105,7 @@ Commands in this section were written from reading the repository (`config/datab
 
 ### Prerequisites
 
-- Ruby 3.3.5 (`.ruby-version`) and Bundler
+- Ruby 3.3.14 (`.ruby-version`) and Bundler
 - Docker with Docker Compose
 - `psql` (used by the load test scripts)
 - [k6](https://k6.io/) and `jq` (used by `loadtest/run.sh`), plus `curl` and `lsof`

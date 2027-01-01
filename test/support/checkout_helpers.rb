@@ -63,13 +63,13 @@ module CheckoutHelpers
               rescue JSON::ParserError
                 nil
               end
-              lock.synchronize { slots[i] = [session.response.status, body] }
+              lock.synchronize { slots[i] = [ session.response.status, body ] }
             rescue => e
-              lock.synchronize { slots[i] = ["EXC #{e.class}: #{e.message.to_s[0, 80]}", nil] }
+              lock.synchronize { slots[i] = [ "EXC #{e.class}: #{e.message.to_s[0, 80]}", nil ] }
             end
           end
         rescue => e # e.g. connection pool timeout while acquiring
-          lock.synchronize { slots[i] ||= ["EXC #{e.class}: #{e.message.to_s[0, 80]}", nil] }
+          lock.synchronize { slots[i] ||= [ "EXC #{e.class}: #{e.message.to_s[0, 80]}", nil ] }
         ensure
           ready << true unless signalled
         end
@@ -85,11 +85,11 @@ module CheckoutHelpers
 
     deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + JOIN_TIMEOUT
     threads.each do |t|
-      remaining = [deadline - Process.clock_gettime(Process::CLOCK_MONOTONIC), 0].max
+      remaining = [ deadline - Process.clock_gettime(Process::CLOCK_MONOTONIC), 0 ].max
       t.kill if t.join(remaining).nil?
     end
 
-    slots.map { |s| s || ["EXC hung or no result (thread timed out)", nil] }
+    slots.map { |s| s || [ "EXC hung or no result (thread timed out)", nil ] }
   end
 
   def post_checkout(params, key)
@@ -107,9 +107,9 @@ module CheckoutHelpers
     rescue JSON::ParserError
       nil
     end
-    [response.status, body]
+    [ response.status, body ]
   rescue => e
-    ["EXC #{e.class}: #{e.message.to_s[0, 80]}", nil]
+    [ "EXC #{e.class}: #{e.message.to_s[0, 80]}", nil ]
   end
 
   # Statuses that are exceptions or 5xx (never acceptable for 201/200/409/422 flows; 501 is for unknown modes).

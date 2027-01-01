@@ -50,7 +50,7 @@ class CheckoutController < ApplicationController
     ActiveRecord::Base.transaction do
       product = Product.lock.find_by(id: product_id)
       if product.nil?
-        result = [:invalid_product]
+        result = [ :invalid_product ]
         next
       end
 
@@ -59,20 +59,20 @@ class CheckoutController < ApplicationController
         # before anything is decremented.
         existing = Order.find_by(idempotency_key: key)
         if existing
-          result = [:duplicate, existing]
+          result = [ :duplicate, existing ]
           next
         end
       end
 
       if product.stock <= 0
-        result = [:sold_out]
+        result = [ :sold_out ]
         next
       end
 
       product.update!(stock: product.stock - 1)
       order = Order.create!(product_id: product.id, user_id: user_id, quantity: quantity,
                             status: "paid", idempotency_key: key)
-      result = [:created, order]
+      result = [ :created, order ]
     end
 
     render_locked_result(result, product_id, user_id, quantity)

@@ -95,7 +95,7 @@ class IdempotencyTest < ActionDispatch::IntegrationTest
       ])
       st = results.map(&:first)
       all_statuses.concat(st)
-      per_round_bad << "round #{r}: statuses #{st.inspect}, expected one 201 and one 422" unless st.sort_by(&:to_s) == [201, 422]
+      per_round_bad << "round #{r}: statuses #{st.inspect}, expected one 201 and one 422" unless st.sort_by(&:to_s) == [ 201, 422 ]
     end
     counts = all_statuses.tally.sort_by { |k, _| k.to_s }.to_h
     decrements = (a.reload.stock - ROUNDS).abs + (b.reload.stock - ROUNDS).abs
@@ -110,7 +110,7 @@ class IdempotencyTest < ActionDispatch::IntegrationTest
     failures << "total orders #{Order.count}, expected #{ROUNDS}" unless Order.count == ROUNDS
     errs = error_statuses(counts)
     failures << "exceptions/5xx seen: #{errs.inspect}" unless errs.empty?
-    unexpected = counts.keys - [201, 200, 422]
+    unexpected = counts.keys - [ 201, 200, 422 ]
     failures << "statuses outside {201,200,422}: #{unexpected.inspect}" unless unexpected.empty?
     assert failures.empty?, "Race failures (#{failures.size}):\n  " + failures.first(10).join("\n  ")
   end
