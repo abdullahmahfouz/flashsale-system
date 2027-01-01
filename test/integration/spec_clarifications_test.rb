@@ -42,7 +42,7 @@ class SpecClarificationsTest < ActionDispatch::IntegrationTest
     MODES.each do |m|
       with_checkout_mode(m) do
         observed["#{m} form '1'"] = post_checkout({ product_id: product.id, user_id: 1, quantity: "1" }, new_key("q"))
-        [1, "1"].each do |q|
+        [ 1, "1" ].each do |q|
           post "/checkout", params: { product_id: product.id, user_id: 1, quantity: q }.to_json,
                             headers: { "Content-Type" => "application/json", "Idempotency-Key" => new_key("q") }
           observed["#{m} json #{q.inspect}"] = response.status
@@ -61,10 +61,10 @@ class SpecClarificationsTest < ActionDispatch::IntegrationTest
   test "unknown, empty or unset CHECKOUT_MODE -> 501 with error body, nothing written" do
     product = Product.create!(name: "Mode Item", stock: 5)
     observed = {}
-    [nil, "", "bogus", "NAIVE"].each do |m|
+    [ nil, "", "bogus", "NAIVE" ].each do |m|
       with_checkout_mode(m) do
         status, body = post_checkout_full({ product_id: product.id, user_id: 1, quantity: 1 }, new_key("m"))
-        observed[m.inspect] = [status, body]
+        observed[m.inspect] = [ status, body ]
       end
     end
     puts "\n[unknown-mode] observed: #{observed.inspect}"
@@ -135,7 +135,7 @@ class SpecClarificationsTest < ActionDispatch::IntegrationTest
     first, = post_checkout_full({ product_id: p1.id, user_id: 1, quantity: 1 }, key)
     raise "setup request did not return 201: #{first.inspect}" unless first == 201
     original = Order.find_by!(idempotency_key: key)
-    [p1, p2, key, original]
+    [ p1, p2, key, original ]
   end
 
   def assert_c2(label, variant_params, expect_replay_ok: false)
